@@ -1,57 +1,46 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Navbar from './components/Navbar';
-import HeroSection from './components/HeroSection';
-import FeaturesSection from './components/FeaturesSection';
-import AboutSection from './components/AboutSection';
-import StatsSection from './components/StatsSection';
-import Footer from './components/Footer';
-import Login from './components/Login';
-import Signup from './components/Signup';
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { MotionConfig } from 'framer-motion'
+import AuthProvider from './context/AuthProvider'
+import ProgressProvider from './context/ProgressProvider'
+import Layout from './components/layout/Layout'
+import ScrollManager from './components/layout/ScrollManager'
+import ProtectedRoute from './components/layout/ProtectedRoute'
+import Home from './pages/Home'
+import Login from './pages/Login'
+import Signup from './pages/Signup'
+import Dashboard from './pages/Dashboard'
+import World from './pages/World'
+import Lesson from './pages/Lesson'
+import NotFound from './pages/NotFound'
 
-function LandingPage() {
+export default function App() {
   return (
-    <>
-      <HeroSection />
-      <div>
-        <FeaturesSection />
-        <AboutSection />
-        <StatsSection />
-        <Footer />
-      </div>
-    </>
-  );
-}
-
-function App() {
-  return (
-    <Router>
-      <div className="w-full min-h-screen relative">
-        {/* Fixed Global Video Background */}
-        <div className="fixed inset-0 z-0 pointer-events-none">
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover"
-          >
-            <source src="/assets/n-01.mp4" type="video/mp4" />
-          </video>
-          <div className="absolute inset-0 bg-black/45"></div>
-        </div>
-
-        <div className="relative z-10 flex flex-col min-h-screen">
-          <Navbar />
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <AuthProvider>
+          <ProgressProvider>
+          <ScrollManager />
           <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
+            <Route element={<Layout />}>
+              <Route index element={<Home />} />
+              <Route path="login" element={<Login />} />
+              <Route path="signup" element={<Signup />} />
+              <Route
+                path="dashboard"
+                element={
+                  <ProtectedRoute>
+                    <Dashboard />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="learn/:worldId" element={<ProtectedRoute><World /></ProtectedRoute>} />
+              <Route path="learn/:worldId/:lessonId" element={<ProtectedRoute><Lesson /></ProtectedRoute>} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
           </Routes>
-        </div>
-      </div>
-    </Router>
-  );
+          </ProgressProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </MotionConfig>
+  )
 }
-
-export default App;

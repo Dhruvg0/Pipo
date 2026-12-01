@@ -1,20 +1,26 @@
 {
-  "name": "temp_app",
+  "name": "pipo",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "predev": "node scripts/copy-pyodide.mjs",
+    "prebuild": "node scripts/copy-pyodide.mjs",
+    "verify:lessons": "node scripts/verify-lessons.mjs"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.8.2",
     "framer-motion": "^12.40.0",
     "lucide-react": "^1.17.0",
+    "pyodide": "^314.0.8",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
-    "react-router-dom": "^7.16.0"
+    "react-router-dom": "^7.16.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
