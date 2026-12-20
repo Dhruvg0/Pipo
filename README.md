@@ -1,14 +1,23 @@
-# Pipo Jelly Adventure V8
+# Pipo · Jelly Adventure
 
-React 19 + Vite + Tailwind CSS v4 + Framer Motion + React Router.
+**A gamified Python and DSA learning playground.** Solve genuine coding challenges, level up, unlock Circuit City worlds, and prepare for technical interviews with Pipo.
 
-## V8 Circuit City interface
+![Pipo landing page — Graph playground](docs/screenshots/landing.png)
 
-The homepage has a compact graph-first hero followed by the playable demo, interactive Circuit City world atlas, notes and Arena links, and FAQ. Signup and login share a dedicated split-panel account room with switchable tabs. The circuit-board atlas uses accessible HTML controls and CSS depth; the interactive hero and game retain their original 3D scenes. All curriculum IDs and account/progress logic are unchanged.
+Screenshot captured from the running app at 1440 × 900 in reduced-motion mode.
 
-## V6 Gel Arcade interface
+[Features](#3d--game-features) · [Getting started](#getting-started) · [Supabase setup](docs/SUPABASE_SETUP.md) · [Contributing](CONTRIBUTING.md)
 
-Original two-eared procedural 3D jelly companion, matching CSS fallback and brand icon, desktop player sidebar and mobile navigation dock, mission control dashboard with resume quest, dedicated world atlas and trophy collection. Connected 3D islands, realm tabs, and a selectable route expose the entire campaign. The real Python campaign and progress model remain compatible. V6 layers a tactile candy-glass visual system across the homepage, account screens, player navigation, mission dashboard, world atlas, lesson cards, maze game, Arena and new notebook. Buttons compress when pressed, card surfaces have depth, and motion respects reduced-motion settings.
+## What's new in V9
+
+- A dedicated profile page with username editing, account email, rank, XP, learning stats, trophy count, and password reset links.
+- The lesson coach stays within the content viewport, above the navigation on mobile; rank-up banners avoid the desktop rail.
+- Repository contribution, community and security guidelines, issue and pull request templates, and automated CI.
+- Compatible with V8's existing Supabase schema and learner progress. No migration required.
+
+## Tech stack
+
+React 19 · Vite · Tailwind CSS 4 · Framer Motion · React Router · three.js / React Three Fiber · Pyodide · Supabase Auth and PostgreSQL.
 
 ## Visitor and player experience
 
@@ -17,7 +26,7 @@ Visitors see the public jelly landing page. Signed-in players go to the personal
 ## Getting started
 
 ```bash
-npm install
+npm ci
 npm run dev       # http://localhost:5173
 npm run build     # production build in dist/
 npm run lint
@@ -45,6 +54,7 @@ Requires Node 20.19+ or 22.12+.
 ### Validation
 
 ```bash
+npm test
 npm run verify:campaign
 npm run verify:arena
 npm run verify:lessons
@@ -119,3 +129,28 @@ src/
 - Configure Supabase using the setup above; demo mode is for local development.
 - Add a real favicon/OG image, Privacy Policy and Terms pages if you collect user data.
 - SPA fallbacks are included for Netlify (`public/_redirects`) and Vercel (`vercel.json`).
+
+
+## Community
+
+- [Contribution guidelines](CONTRIBUTING.md)
+- [Community code of conduct](CODE_OF_CONDUCT.md)
+- [Security policy and responsible disclosure](SECURITY.md)
+- [Report a bug or request a feature](https://github.com/Dhruvg0/Pipo/issues)
+
+The repository does not include a license in this package. The maintainer should choose a license before offering redistribution rights.
+
+
+## Browser smoke test
+
+The smoke test needs a local **demo-mode** development server (no Supabase credentials). Use a separate clean checkout or temporarily move your local `.env` out of the working directory; do not overwrite or commit it.
+
+In the first terminal, run `npm run dev`. In the second terminal:
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+npm run test:browser
+```
+
+The script captures the actual landing hero at 1440×900 in reduced-motion mode, saves it to `docs/screenshots/landing.png`, and inserts the screenshot in this README if missing. It verifies guest protection, demo signup, profile navigation, username validation and persistence, lesson coach geometry across five viewport widths, dismiss, mobile profile, and logout/login. It does not use real accounts or deploy anything.

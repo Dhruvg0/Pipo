@@ -10,6 +10,7 @@ import './v5.css'
 import './v6.css'
 import './v7.css'
 import './v8.css'
+import './v9.css'
 import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(

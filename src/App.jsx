@@ -14,6 +14,7 @@ import Signup from './pages/Signup'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import Dashboard from './pages/Dashboard'
+import Profile from './pages/Profile'
 import Arena from './pages/Arena'
 import Patterns from './pages/Patterns'
 import Atlas from './pages/Atlas'
@@ -55,6 +56,7 @@ export default function App() {
                   </ProtectedRoute>
                 }
               />
+              <Route path="profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
               <Route path="worlds" element={<ProtectedRoute><Atlas /></ProtectedRoute>} />
               <Route path="trophies" element={<ProtectedRoute><Trophies /></ProtectedRoute>} />
               <Route path="arena" element={<Arena />} />

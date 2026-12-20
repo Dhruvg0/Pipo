@@ -5,7 +5,8 @@ import { worlds, getLessons } from '../data/lessons'
 import { deriveProgress, todayString } from '../lib/progress'
 import { loadCompletions, saveCompletion } from '../lib/progressStore'
 
-function ProgressStore({ user, children }) {
+function ProgressStore({ userId, children }) {
+  const user = useMemo(() => userId ? { id: userId } : null, [userId])
   const [state, setState] = useState({ loading: Boolean(user), completions: {}, syncError: false })
   const ref = useRef(state.completions)
 
@@ -75,7 +76,7 @@ export default function ProgressProvider({ children }) {
   const { user } = useAuth()
   // Remount when the learner changes so each account only ever sees its own progress
   return (
-    <ProgressStore key={user?.id ?? 'guest'} user={user}>
+    <ProgressStore key={user?.id ?? 'guest'} userId={user?.id}>
       {children}
     </ProgressStore>
   )

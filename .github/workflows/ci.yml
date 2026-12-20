@@ -1,0 +1,56 @@
+name: Pipo CI
+on:
+  push:
+    branches: [main, pipov2]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run verify:campaign
+      - run: npm run verify:lessons
+      - run: npm run verify:arena
+      - run: npm run build
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Test demo profile and coach layout
+        run: |
+          npm run dev -- --host 127.0.0.1 > /tmp/pipo-dev.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:5173 > /dev/null; then break; fi
+            sleep 1
+          done
+          PIPO_SMOKE_URL=http://127.0.0.1:5173 npm run test:browser
+      - name: Save actual landing screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipo-landing-screenshot
+          path: docs/screenshots/landing.png
+          if-no-files-found: ignore

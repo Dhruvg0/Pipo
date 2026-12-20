@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AuthContext } from './AuthContext'
 import { authMode, siteUrl, supabase } from '../lib/supabase'
+import { validateUsername } from '../lib/validation'
 import { friendlyAuthError } from '../lib/authErrors'
 
 const DEMO_KEY = 'pipo.demo.session'
@@ -133,9 +134,40 @@ export default function AuthProvider({ children }) {
     setRecovery(false)
   }, [])
 
+
+  const updateUsername = useCallback(async (input) => {
+    const username = input.trim()
+    const invalid = validateUsername(username)
+    if (invalid) throw new Error(invalid)
+    if (!user) throw new Error('Please sign in again.')
+    if (authMode === 'demo') {
+      const next = { ...user, username }
+      localStorage.setItem(DEMO_PROFILES_KEY, JSON.stringify({...readDemoProfiles(), [user.id]: {username}}))
+      localStorage.setItem(DEMO_KEY, JSON.stringify(next))
+      setDemoUser(next)
+      return
+    }
+    if (authMode !== 'supabase') throw new Error(NOT_CONFIGURED)
+    const { data, error } = await supabase.from('profiles').update({username}).eq('id', user.id).select('username').single()
+    if (error) {
+      if (error.code === '23505') throw new Error('That username is already taken. Try another.')
+      throw new Error('Could not update your username. Please try again.')
+    }
+    setProfile({ id: user.id, name: data.username })
+  }, [user])
+
+  const sendAccountReset = useCallback(async () => {
+    if (authMode !== 'supabase' || !user?.email) throw new Error('Password reset requires a real account.')
+    const { error } = await supabase.auth.resetPasswordForEmail(user.email, { redirectTo: `${siteUrl()}/reset-password` })
+    if (error) {
+      if (error.status === 429 || error.code?.startsWith('over_')) throw new Error('Too many attempts. Please wait and try again.')
+      throw new Error('Could not send the reset email. Please try again.')
+    }
+  }, [user])
+
   const value = useMemo(
-    () => ({ user, loading, mode: authMode, recovery, login, signup, logout, requestPasswordReset, updatePassword }),
-    [user, loading, recovery, login, signup, logout, requestPasswordReset, updatePassword],
+    () => ({ user, loading, mode: authMode, recovery, login, signup, logout, requestPasswordReset, updatePassword, updateUsername, sendAccountReset }),
+    [user, loading, recovery, login, signup, logout, requestPasswordReset, updatePassword, updateUsername, sendAccountReset],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
