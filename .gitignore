@@ -13,3 +13,6 @@ dist-ssr
 logs
 node_modules
 public/pyodide
+
+.vercel
+.env*
