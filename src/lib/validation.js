@@ -11,9 +11,8 @@ export function validateLogin({ email, password }) {
 
 export function validateSignup({ username, email, password }) {
   const errors = {}
-  if (!username.trim()) errors.username = 'Choose a username.'
-  else if (!USERNAME.test(username.trim()))
-    errors.username = 'Use 3–20 letters, numbers or underscores.'
+  const nameError = validateUsername(username)
+  if (nameError) errors.username = nameError
 
   if (!email.trim()) errors.email = 'Enter your email address.'
   else if (!EMAIL.test(email.trim())) errors.email = 'Enter a valid email address.'
@@ -35,5 +34,11 @@ export function validatePassword(password) {
 export function validateEmail(email) {
   if (!email.trim()) return 'Enter your email address.'
   if (!EMAIL.test(email.trim())) return 'Enter a valid email address.'
+  return ''
+}
+
+export function validateUsername(username) {
+  if (!username.trim()) return 'Choose a username.'
+  if (!USERNAME.test(username.trim())) return 'Use 3–20 letters, numbers or underscores.'
   return ''
 }

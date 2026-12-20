@@ -11,7 +11,7 @@ export default function LevelUpBanner({ rank }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-      className="fixed inset-x-0 top-20 z-50 mx-auto w-[min(92vw,26rem)] overflow-hidden rounded-3xl border-4 border-[#b87a08] bg-sun px-6 py-5 text-center text-ink shadow-[0_8px_0_0_rgb(0_0_0/0.4)]"
+      className="lesson-rank-banner overflow-hidden rounded-3xl border-4 border-[#b87a08] bg-sun px-6 py-5 text-center text-ink shadow-[0_8px_0_0_rgb(0_0_0/0.4)]"
     >
       <Confetti key={rank.name} count={30} />
       <Trophy className="mx-auto size-9" aria-hidden="true" />

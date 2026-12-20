@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {Link, useLocation, useNavigate} from 'react-router-dom'
-import {ArrowUpRight,Menu,X,LayoutGrid,Map,Gamepad2,Swords,Trophy,LogOut,Zap,Flame,BookOpen} from 'lucide-react'
+import {ArrowUpRight,Menu,X,LayoutGrid,Map,Gamepad2,Swords,Trophy,LogOut,Zap,Flame,BookOpen,ChevronRight} from 'lucide-react'
 import Logo from '../ui/Logo'
 import SoundToggle from '../ui/SoundToggle'
 import {useAuth} from '../../context/useAuth'
@@ -21,7 +21,7 @@ export function PlayerNav(){
  const {user,logout}=useAuth(),p=useProgress(),loc=useLocation(),navigate=useNavigate()
  const [busy,setBusy]=useState(false),[error,setError]=useState('')
  const {rank,next,progress}=rankFor(p.xp)
- const active=playerLinks.find(l=>current(loc.pathname,l.to))
+ const active=loc.pathname==='/profile'?{title:'Your profile'}:playerLinks.find(l=>current(loc.pathname,l.to))
  async function signOut(){setBusy(true);setError('');try{await logout();navigate('/',{replace:true})}catch{setError('Could not log out. Retry.')}finally{setBusy(false)}}
  return <>
   <aside className="player-rail">
@@ -31,7 +31,7 @@ export function PlayerNav(){
    </nav>
    <div className="rail-bottom">
     <div className="rail-rank"><span className="rail-rank-dot" style={{background:rank.color}}/><strong>{rank.name}</strong><div className="rail-xp-track"><span style={{width:progress*100+'%'}}/></div><small>{next?next.xp-p.xp+' XP to '+next.name:'Max rank'}</small></div>
-    <Link to="/dashboard" className="rail-profile"><span className="player-avatar">{user.username?.slice(0,2).toUpperCase()||'P'}</span><span className="rail-username">{user.username}</span></Link>
+    <Link to="/profile" aria-label="Open profile" aria-current={loc.pathname==='/profile'?'page':undefined} className="rail-profile"><span className="player-avatar">{user.username?.slice(0,2).toUpperCase()||'P'}</span><span className="rail-username">{user.username}</span><ChevronRight className="rail-profile-arrow" size={17}/></Link>
     <button type="button" onClick={signOut} disabled={busy} className="rail-logout"><LogOut size={19}/>{busy?'Logging out…':'Log out'}</button>
     {error&&<p role="alert" className="rail-error">{error}</p>}
    </div>
@@ -43,6 +43,7 @@ export function PlayerNav(){
       <span className="hud-stat"><Zap size={17} fill="currentColor"/>{p.xp} XP</span>
       <span className="hud-stat streak-stat"><Flame size={17}/>{p.streak}</span>
       <SoundToggle className="player-sound"/>
+      <Link to="/profile" aria-label="Open profile" aria-current={loc.pathname==='/profile'?'page':undefined} className="top-profile"><span className="player-avatar">{user.username?.slice(0,2).toUpperCase()||'P'}</span></Link>
       <button onClick={signOut} disabled={busy} className="player-mobile-logout" aria-label="Log out"><LogOut size={20}/></button>
     </div>
     {error&&<p role="alert" className="mobile-logout-error">{error}</p>}

@@ -41,7 +41,7 @@ export default function Dashboard(){
     <div className="profile-rank"><span className="profile-rank-badge" style={{'--rank-color':rank.color}}><Trophy size={27}/></span><div><p>Your rank</p><h2>{rank.name}</h2></div></div>
     <div className="profile-rank-progress"><div><span>{p.xp} XP</span><span>{nextRank?nextRank.xp-p.xp+' XP to '+nextRank.name:'Max rank'}</span></div><div className="profile-progress-track"><div style={{width:progress*100+'%'}}/></div></div>
     <div className="mission-stats">{stats.map(({label,value,icon:Icon,tone})=><div className="mission-stat" key={label}><span className={'mission-stat-icon '+tone}><Icon size={21}/></span><span>{label}</span><strong>{value}</strong></div>)}</div>
-    <Link to="/trophies" className="mission-link">View trophies <ArrowUpRight size={17}/></Link>
+    <Link to="/profile" className="mission-link">View profile <ArrowUpRight size={17}/></Link>
    </aside>
   </div>
   <section className="mission-route"><div className="mission-section-head"><h2>Campaign route</h2><Link to="/worlds">Full atlas <ArrowRight size={17}/></Link></div><div className="route-track">
