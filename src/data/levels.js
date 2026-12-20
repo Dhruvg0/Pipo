@@ -26,6 +26,27 @@ export const levels = [
     hint: 'Go up and around: turn_left(), move(), turn_right(), move() twice, then come back down.',
     chips: [{ label: 'move()', text: 'move()' }, { label: 'turn_left()', text: 'turn_left()' }, { label: 'turn_right()', text: 'turn_right()' }, { label: 'for loop', text: 'for i in range(2):\n    move()' }],
     requiresLoop: false },
+  { id: 5, title: 'Nested staircase', concept: 'Nested loops', w: 5, h: 5,
+    start: {x:0,y:0,dir:0}, goal:{x:4,y:4}, rocks:[{x:0,y:1},{x:2,y:0},{x:1,y:2},{x:3,y:1},{x:2,y:3},{x:4,y:2}],
+    starter:'# Repeat: move east, turn south, move, turn east\nfor i in range(2):\n    move()\n',
+    hint:'A staircase uses the same four commands four times: move, turn_right, move, turn_left.',
+    chips:[{label:'move()',text:'move()'},{label:'turn_right()',text:'turn_right()'},{label:'turn_left()',text:'turn_left()'},{label:'repeat',text:'for i in range(4):\n    move()'}],requiresLoop:true },
+  { id: 6, title: 'The U-turn', concept: 'Direction state', w: 6, h: 5,
+    start:{x:0,y:4,dir:0},goal:{x:0,y:0},rocks:[{x:0,y:3},{x:1,y:3},{x:2,y:3},{x:3,y:3},{x:4,y:3}],
+    starter:'# Follow the corridor around the wall\nfor i in range(3):\n    move()\n',
+    hint:'East five, north four, west five. Two left turns connect the three segments.',
+    chips:[{label:'move()',text:'move()'},{label:'turn_left()',text:'turn_left()'},{label:'turn_right()',text:'turn_right()'},{label:'loop',text:'for i in range(5):\n    move()'}],requiresLoop:true },
+  { id: 7,title:'The spiral',concept:'Path planning',w:7,h:7,start:{x:0,y:0,dir:0},goal:{x:3,y:3},
+    rocks:[...Array.from({length:5},(_,i)=>({x:i+1,y:1})),...Array.from({length:4},(_,i)=>({x:5,y:i+2})),...Array.from({length:4},(_,i)=>({x:i+1,y:5})),{x:1,y:4},{x:1,y:3},{x:2,y:3},{x:3,y:4}],
+    starter:'# Navigate around the island to its centre\nfor i in range(6):\n    move()\n',
+    hint:'Travel around the outer edge: east 6, south 6, west 6, north 4, east 4, south 1, west 1.',
+    chips:[{label:'move()',text:'move()'},{label:'turn_right()',text:'turn_right()'},{label:'turn_left()',text:'turn_left()'},{label:'loop',text:'for i in range(6):\n    move()'}],requiresLoop:true },
+  { id: 8,title:'Crystal labyrinth',concept:'Boss: decomposition',w:7,h:5,start:{x:0,y:2,dir:0},goal:{x:6,y:2},
+    rocks:[{x:2,y:0},{x:2,y:1},{x:2,y:2},{x:2,y:3},{x:4,y:1},{x:4,y:2},{x:4,y:3},{x:4,y:4}],
+    starter:'# Break the journey into reachable straight sections\nmove()\n',
+    hint:'Pass the first wall at the bottom and the second at the top. East 1, south 2, east 2, north 4, east 3, south 2.',
+    chips:[{label:'move()',text:'move()'},{label:'turn_right()',text:'turn_right()'},{label:'turn_left()',text:'turn_left()'},{label:'loop',text:'for i in range(2):\n    move()'}],requiresLoop:true },
+
 ]
 
 export const ranks = ['Newbie', 'Explorer', 'Coder', 'Wizard', 'Pipo Master']

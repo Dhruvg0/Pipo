@@ -1,123 +1,70 @@
-import { useEffect, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
-import { Menu, X } from 'lucide-react'
+import {useState} from 'react'
+import {Link, useLocation, useNavigate} from 'react-router-dom'
+import {ArrowUpRight,Menu,X,LayoutGrid,Map,Gamepad2,Swords,Trophy,LogOut,Zap,Flame,BookOpen} from 'lucide-react'
 import Logo from '../ui/Logo'
-import Button from '../ui/Button'
-import { useAuth } from '../../context/useAuth'
+import SoundToggle from '../ui/SoundToggle'
+import {useAuth} from '../../context/useAuth'
+import {useProgress} from '../../context/useProgress'
+import {rankFor} from '../../lib/ranks'
 
-const links = [
-  { label: 'Play', to: '/#play' },
-  { label: 'Worlds', to: '/#worlds' },
-  { label: 'How it works', to: '/#how-it-works' },
-  { label: 'FAQ', to: '/#faq' },
+const playerLinks=[
+ {label:'HQ',title:'Mission control',to:'/dashboard',icon:LayoutGrid},
+ {label:'Worlds',title:'World atlas',to:'/worlds',icon:Map},
+ {label:'Trail',title:'Jelly Trail',to:'/play',icon:Gamepad2},
+ {label:'Arena',title:'Battle Arena',to:'/arena',icon:Swords},
+ {label:'Notes',title:'Pattern notebook',to:'/patterns',icon:BookOpen},
+ {label:'Trophies',title:'Trophy shelf',to:'/trophies',icon:Trophy},
 ]
-
-const linkClass = 'rounded-lg px-3 py-2 font-display text-[15px] font-bold text-slate-200 transition-colors hover:text-sun'
-
-export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
-  // The menu is "open" only for the location it was opened on, so it closes itself on navigation
-  const [openKey, setOpenKey] = useState(null)
-  const location = useLocation()
-  const open = openKey === location.key
-  const setOpen = (next) => setOpenKey(next ? location.key : null)
-  const { user, logout } = useAuth()
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e) => e.key === 'Escape' && setOpenKey(null)
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open])
-
-  return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
-        scrolled || open
-          ? 'border-white/10 bg-ink/90 backdrop-blur-lg'
-          : 'border-transparent bg-transparent'
-      }`}
-    >
-      <nav aria-label="Main" className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-        <Logo />
-
-        <div className="hidden items-center gap-1 md:flex">
-          {links.map((l) => (
-            <Link key={l.to} to={l.to} className={linkClass}>
-              {l.label}
-            </Link>
-          ))}
-        </div>
-
-        <div className="hidden items-center gap-2 md:flex">
-          {user ? (
-            <>
-              <NavLink to="/dashboard" className={linkClass}>
-                Dashboard
-              </NavLink>
-              <Button variant="cream" size="sm" onClick={logout}>
-                Log out
-              </Button>
-            </>
-          ) : (
-            <>
-              <Link to="/login" className={linkClass}>
-                Log in
-              </Link>
-              <Button to="/signup" size="sm" variant="sun">
-                Get started
-              </Button>
-            </>
-          )}
-        </div>
-
-        <button
-          type="button"
-          className="inline-flex size-11 items-center justify-center rounded-lg text-white hover:bg-white/5 md:hidden"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <X className="size-6" /> : <Menu className="size-6" />}
-        </button>
-      </nav>
-
-      {open && (
-        <div id="mobile-menu" className="border-t border-white/10 px-6 pb-6 pt-4 md:hidden">
-          <div className="flex flex-col gap-1">
-            {links.map((l) => (
-              <Link key={l.to} to={l.to} className="rounded-lg px-3 py-3 font-display text-lg font-bold text-slate-100 hover:bg-white/5">
-                {l.label}
-              </Link>
-            ))}
-          </div>
-          <div className="mt-4 flex flex-col gap-3">
-            {user ? (
-              <>
-                <Button to="/dashboard">Dashboard</Button>
-                <Button variant="cream" onClick={logout}>
-                  Log out
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button to="/signup" variant="sun">Get started</Button>
-                <Button to="/login" variant="cream">
-                  Log in
-                </Button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
-    </header>
-  )
+const guestLinks=[{label:'Play',to:'/#play'},{label:'Worlds',to:'/#worlds'},{label:'Arena',to:'/arena'},{label:'Notes',to:'/patterns'}]
+function current(path,to){return path===to||(to==='/worlds'&&path.startsWith('/learn/'))}
+export function PlayerNav(){
+ const {user,logout}=useAuth(),p=useProgress(),loc=useLocation(),navigate=useNavigate()
+ const [busy,setBusy]=useState(false),[error,setError]=useState('')
+ const {rank,next,progress}=rankFor(p.xp)
+ const active=playerLinks.find(l=>current(loc.pathname,l.to))
+ async function signOut(){setBusy(true);setError('');try{await logout();navigate('/',{replace:true})}catch{setError('Could not log out. Retry.')}finally{setBusy(false)}}
+ return <>
+  <aside className="player-rail">
+   <Logo to="/dashboard" className="rail-logo"/>
+   <nav aria-label="Player navigation" className="rail-links">
+     {playerLinks.map(({title,to,icon:Icon})=><Link key={to} to={to} aria-current={current(loc.pathname,to)?'page':undefined} className={current(loc.pathname,to)?'rail-active':''}><Icon size={21}/><span>{title}</span></Link>)}
+   </nav>
+   <div className="rail-bottom">
+    <div className="rail-rank"><span className="rail-rank-dot" style={{background:rank.color}}/><strong>{rank.name}</strong><div className="rail-xp-track"><span style={{width:progress*100+'%'}}/></div><small>{next?next.xp-p.xp+' XP to '+next.name:'Max rank'}</small></div>
+    <Link to="/dashboard" className="rail-profile"><span className="player-avatar">{user.username?.slice(0,2).toUpperCase()||'P'}</span><span className="rail-username">{user.username}</span></Link>
+    <button type="button" onClick={signOut} disabled={busy} className="rail-logout"><LogOut size={19}/>{busy?'Logging out…':'Log out'}</button>
+    {error&&<p role="alert" className="rail-error">{error}</p>}
+   </div>
+  </aside>
+  <header className="player-topbar">
+    <Logo to="/dashboard" className="player-mobile-logo"/>
+    <span className="player-top-title">{active?.title||'Adventure'}</span>
+    <div className="player-top-actions">
+      <span className="hud-stat"><Zap size={17} fill="currentColor"/>{p.xp} XP</span>
+      <span className="hud-stat streak-stat"><Flame size={17}/>{p.streak}</span>
+      <SoundToggle className="player-sound"/>
+      <button onClick={signOut} disabled={busy} className="player-mobile-logout" aria-label="Log out"><LogOut size={20}/></button>
+    </div>
+    {error&&<p role="alert" className="mobile-logout-error">{error}</p>}
+  </header>
+  <nav aria-label="Mobile player navigation" className="player-dock">
+    {playerLinks.map(({label,to,icon:Icon})=><Link key={to} to={to} aria-current={current(loc.pathname,to)?'page':undefined} className={current(loc.pathname,to)?'dock-active':''}><Icon size={22}/><span>{label}</span></Link>)}
+  </nav>
+ </>
+}
+export default function Navbar(){
+ const {loading}=useAuth(),location=useLocation()
+ const [openKey,setOpenKey]=useState(null)
+ const open=openKey===location.key
+ const authPage=['/login','/signup','/forgot-password','/reset-password'].includes(location.pathname)
+ if(authPage)return <header className="guest-header compact-auth-header"><nav className="guest-nav" aria-label="Account navigation"><Logo/><Link to="/" className="guest-login">Back to home</Link></nav></header>
+ return <header className="guest-header">
+  <nav aria-label="Main" className="guest-nav">
+    <Logo/>
+    <div className="guest-links">{guestLinks.map(l=><Link key={l.to} to={l.to}>{l.label}</Link>)}</div>
+    <div className="guest-actions"><SoundToggle/>{!loading&&<><Link className="guest-login" to="/login">Log in</Link><Link className="guest-start" to="/signup">Get started <ArrowUpRight size={18}/></Link></>}</div>
+    <button type="button" className="guest-toggle" aria-label={open?'Close menu':'Open menu'} aria-expanded={open} onClick={()=>setOpenKey(open?null:location.key)}>{open?<X/>:<Menu/>}</button>
+  </nav>
+  {open&&<div className="guest-mobile-menu">{guestLinks.map(l=><Link key={l.to} to={l.to}>{l.label}</Link>)}<Link to="/login">Log in</Link><Link to="/signup" className="guest-start">Get started <ArrowUpRight size={18}/></Link></div>}
+ </header>
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AnimatePresence } from 'framer-motion'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, Star } from 'lucide-react'
 import { getLessons } from '../data/lessons'
@@ -7,12 +8,52 @@ import { useProgress } from '../context/useProgress'
 import { XP_PER_LESSON } from '../lib/progress'
 import Button from '../components/ui/Button'
 import Confetti from '../components/ui/Confetti'
+import AlgorithmLab from '../components/learn/AlgorithmLab'
 import CodeBlock from '../components/learn/CodeBlock'
 import ExercisePanel from '../components/learn/ExercisePanel'
 import RichText from '../components/learn/RichText'
+import PipoCompanion from '../components/learn/PipoCompanion'
+import LevelUpBanner from '../components/learn/LevelUpBanner'
+import { rankFor } from '../lib/ranks'
+import { play } from '../lib/sound'
 import NotFound from './NotFound'
 
+// Wait for saved progress before choosing which exercise to open
 export default function Lesson() {
+  const progress = useProgress()
+  if (progress.loading) return <div role="status" className="grid min-h-screen place-items-center text-slate-300">Loading your progress…</div>
+  return <LessonRoute />
+}
+
+function LessonRoute(){
+  const {worldId,lessonId}=useParams()
+  return <LessonView key={worldId+'-'+lessonId}/>
+}
+const FAIL_LINES = [
+  'So close! Each ✗ below tells you exactly what to fix.',
+  'Tricky, right? Try the Hint button. Everyone does.',
+  'You are learning more from every try. The solution button is there if you want to compare.',
+]
+const PASS_LINES = ['Yes! That is exactly it.', 'Nailed it! Great thinking.', 'Boom! Your code works.', 'Look at you go!']
+
+function coachFor(event, tick) {
+  switch (event.type) {
+    case 'run':
+      return { mood: 'think', message: 'Let me see what your code does…' }
+    case 'pass':
+      return { mood: 'cheer', message: event.lesson ? 'Lesson complete! You earned a bonus.' : `${PASS_LINES[tick % PASS_LINES.length]} +${event.xp} XP` }
+    case 'fail':
+      return { mood: 'oops', message: FAIL_LINES[Math.min(event.count, FAIL_LINES.length) - 1] }
+    case 'hint':
+      return { mood: 'think', message: 'Good idea. Real programmers look things up all the time.' }
+    case 'solution':
+      return { mood: 'happy', message: 'Study it, then try writing it again from memory.' }
+    default:
+      return { mood: 'happy', message: 'Hi, I am Pipo! Read the lesson, then try the exercise.' }
+  }
+}
+
+function LessonView() {
   const { worldId, lessonId } = useParams()
   const wid = Number(worldId)
   const lid = Number(lessonId)
@@ -24,9 +65,13 @@ export default function Lesson() {
   const firstOpen = lesson ? Math.max(0, lesson.exercises.findIndex((e) => !progress.isExerciseDone(e.id))) : 0
   const [exIdx, setExIdx] = useState(firstOpen)
   const [celebrate, setCelebrate] = useState(false)
+  const [coach, setCoach] = useState(() => coachFor({}, 0))
+  const [coachTick, setCoachTick] = useState(0)
+  const [coachHidden, setCoachHidden] = useState(false)
+  const [levelUp, setLevelUp] = useState(null)
 
   if (!lessons || !lesson || !mod) return <NotFound />
-  if (!progress.isLessonUnlocked(wid, lid)) return <Navigate to={`/learn/${wid}`} replace />
+  if (!progress.isWorldUnlocked(wid) || !progress.isLessonUnlocked(wid, lid)) return <Navigate to={`/learn/${wid}`} replace />
 
   const lessonDone = progress.isLessonDone(wid, lid)
   const exercise = lesson.exercises[exIdx]
@@ -34,9 +79,22 @@ export default function Lesson() {
   const nextLesson = lessons[lid] ?? null
 
   const onPass = (exerciseId) => {
+    const before = rankFor(progress.xp)
     const result = progress.completeExercise(wid, lid, exerciseId)
     if (result.lessonCompleted) setCelebrate(true)
+    const after = rankFor(progress.xp + result.xpGained)
+    if (after.index > before.index) {
+      setLevelUp(after.rank)
+      play('levelup')
+      setTimeout(() => setLevelUp(null), 4800)
+    }
     return result
+  }
+
+  const onCoach = (event) => {
+    setCoachHidden(false)
+    setCoachTick((t) => t + 1)
+    setCoach(coachFor(event, coachTick))
   }
 
   const onNext = () => {
@@ -46,6 +104,8 @@ export default function Lesson() {
 
   return (
     <div className="px-4 pb-24 pt-24 sm:px-6">
+      <AnimatePresence>{levelUp && <LevelUpBanner rank={levelUp} />}</AnimatePresence>
+      {!coachHidden && <PipoCompanion mood={coach.mood} message={coach.message} onDismiss={() => setCoachHidden(true)} />}
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link to={`/learn/${wid}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-300 hover:text-sun">
@@ -56,15 +116,22 @@ export default function Lesson() {
           </span>
         </div>
 
-        <header className="mb-8 mt-4">
-          <p className="font-mono text-sm font-bold text-sun">Lesson {lid} of {lessons.length} · {lesson.minutes} min</p>
+        {progress.syncError && (
+          <p role="alert" className="mt-4 rounded-xl border-2 border-coral bg-coral/20 px-4 py-3 text-sm font-semibold text-[#933d2a]">
+            We could not save your progress to your account. Check your connection; your work on this page is safe until you leave it.
+          </p>
+        )}
+
+        <header className="lesson-hero mb-8 mt-4">
           <h1 className="mt-1 text-4xl font-extrabold sm:text-5xl">{lesson.title}</h1>
           <p className="mt-2 max-w-2xl text-lg text-slate-300">{lesson.intro}</p>
+          <p className="mt-3 text-sm font-semibold text-slate-400">Lesson {lid} of {lessons.length}, about {lesson.minutes} minutes</p><Link className="world-notes-link" to={'/patterns?world='+wid}>Review chapter notes ↗</Link>
         </header>
 
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_1.05fr]">
           <article className="panel min-w-0 p-6 sm:p-8">
-            <p className="mb-2 inline-block rounded-full bg-pipo-teal px-3 py-0.5 text-xs font-extrabold uppercase tracking-widest text-ink">Learn</p>
+            <h2 className="sr-only">Learn</h2>
+            <AlgorithmLab slug={lesson.slug}/>
             {lesson.sections.map((s) => (
               <section key={s.heading} className="mt-6 first-of-type:mt-3">
                 <h2 className="text-2xl font-extrabold">{s.heading}</h2>
@@ -73,7 +140,7 @@ export default function Lesson() {
                     <RichText text={p} />
                   </p>
                 ))}
-                {s.code && <CodeBlock code={s.code} output={s.output} inputs={s.inputs} />}
+                {s.code && (s.collapsible ? <details className="mt-4 rounded-xl border border-ink/20 p-3"><summary className="cursor-pointer font-bold text-ink">Reveal reference walkthrough</summary><CodeBlock code={s.code} output={s.output} inputs={s.inputs}/></details> : <CodeBlock code={s.code} output={s.output} inputs={s.inputs} />)}
               </section>
             ))}
             <aside className="mt-8 rounded-2xl border-[3px] border-[#d9c79a] bg-white p-5">
@@ -90,7 +157,7 @@ export default function Lesson() {
 
           <div className="min-w-0 space-y-6 lg:sticky lg:top-24">
             <div className="panel p-6 sm:p-8">
-              <p className="mb-3 inline-block rounded-full bg-sun px-3 py-0.5 text-xs font-extrabold uppercase tracking-widest text-ink">Practice</p>
+              <h2 className="sr-only">Practice</h2>
               <div className="mb-4 flex gap-2" role="group" aria-label="Choose an exercise">
                 {lesson.exercises.map((e, i) => (
                   <button
@@ -115,6 +182,7 @@ export default function Lesson() {
                 onPass={onPass}
                 onNext={onNext}
                 isLast={isLastExercise}
+                onCoach={onCoach}
               />
             </div>
 

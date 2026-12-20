@@ -3,7 +3,7 @@ import { Canvas } from '@react-three/fiber'
 import { useReducedMotion } from 'framer-motion'
 
 // Canvas wrapper: pauses rendering when off-screen, and stills the scene for reduced-motion users.
-export default function SceneFrame({ children, camera, className = '', eventSource, label }) {
+export default function SceneFrame({ children, camera, className = '', eventSource, label, quality = 'high' }) {
   const wrapRef = useRef(null)
   const [visible, setVisible] = useState(true)
   const reduce = useReducedMotion()
@@ -19,10 +19,10 @@ export default function SceneFrame({ children, camera, className = '', eventSour
   return (
     <div ref={wrapRef} className={className} role="img" aria-label={label}>
       <Canvas
-        dpr={[1, 1.75]}
+        dpr={quality === 'low' ? 1 : [1, 1.6]}
         camera={camera}
         frameloop={visible && !reduce ? 'always' : 'demand'}
-        gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
+        gl={{ antialias: quality !== 'low', powerPreference: 'high-performance' }}
         eventSource={eventSource}
         eventPrefix={eventSource ? 'client' : undefined}
         style={{ touchAction: 'pan-y' }}

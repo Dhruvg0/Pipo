@@ -10,9 +10,9 @@
   --color-coral: #ff7a59;
   --color-leaf: #6ee7a0;
 
-  --font-display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 }
 
 @layer base {
@@ -43,14 +43,15 @@
 
   .panel {
     background: var(--color-cream); color: var(--color-ink);
-    border: 3px solid #e6d6ad; border-radius: 1.5rem; box-shadow: 0 8px 0 0 rgb(0 0 0 / 0.35);
+    border: 3px solid #e6d6ad; border-radius: 1.5rem; box-shadow: 0 6px 0 0 rgb(0 0 0 / 0.22), 0 26px 40px -20px rgb(0 0 0 / 0.6);
   }
   .panel h2, .panel h3, .panel h4 { color: var(--color-ink); }
 
   .sky {
     background:
-      radial-gradient(ellipse 80% 45% at 70% 100%, rgb(255 154 107 / 0.55), transparent 70%),
-      linear-gradient(180deg, #080c20 0%, #141c4d 38%, #3b2a6b 70%, #b5527a 100%);
+      radial-gradient(ellipse 70% 50% at 78% 100%, rgb(45 212 191 / 0.22), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 12% 100%, rgb(255 180 84 / 0.12), transparent 70%),
+      linear-gradient(180deg, #04060f 0%, #0a1130 45%, #0e1c42 80%, #12305a 100%);
   }
   .stars {
     background-image:
@@ -92,3 +93,20 @@
 ::-webkit-scrollbar-track { background: var(--color-ink); }
 ::-webkit-scrollbar-thumb { background: #2f3a74; border-radius: 8px; border: 3px solid var(--color-ink); }
 ::-webkit-scrollbar-thumb:hover { background: var(--color-pipo-pink); }
+/* Campaign HUD and arena */
+.sector-btn { display:grid; place-items:center; width:42px;height:42px;border-radius:12px;border:1px solid #416072;background:#1a3447;color:#e7fff9;transition:background .2s, transform .2s; }
+.sector-btn:hover:not(:disabled){background:#245869;transform:translateY(-2px)}
+.sector-btn:disabled{opacity:.35;cursor:not-allowed}
+.arena-banner{background:radial-gradient(ellipse at 85% 90%,#256d61 0%,transparent 45%),linear-gradient(130deg,#102a34,#101c37 70%);border:1px solid #426d72;box-shadow:0 18px 48px #0005}
+.arena-mascot{animation:float-y 3s ease-in-out infinite}
+.arena-surface{background:#111f35;border:1px solid #334962;box-shadow:0 16px 35px #0003}
+.arena-select{background:#192d42;border:1px solid #416072;border-radius:10px;color:#e6f5f8;padding:8px;min-width:0}
+.arena-question{transition:background .15s,transform .15s}
+.arena-question:hover{background:#284558;transform:translateX(2px)}
+@media(prefers-reduced-motion:reduce){.arena-mascot{animation:none}.arena-question,.sector-btn{transition:none}}
+.algo-lab{background:linear-gradient(145deg,#10253c,#152f3b);border:1px solid #416072}
+.lab-cell{display:grid;place-items:center;width:36px;height:42px;border:1px solid #486273;border-radius:8px;background:#19283b;color:#a6b7c7;font-family:var(--font-mono);font-weight:bold;transition:transform .25s, background .25s, color .25s;box-shadow:0 4px 0 #0b1827}
+.lab-cell.lab-active{background:#21596b;color:#fff;border-color:#6cd8d3}
+.lab-cell.lab-hit{background:#ffc14d;color:#0b1026;transform:translateY(-6px);border-color:#fff2b7;box-shadow:0 6px 0 #b87a08}
+@media(prefers-reduced-motion:reduce){.lab-cell{transition:none}}
+.boss-quest{border-color:#ffc14d;box-shadow:0 0 22px #ffc14d44,0 6px 0 #0004}
