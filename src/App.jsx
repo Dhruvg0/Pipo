@@ -4,6 +4,7 @@ import AuthProvider from './context/AuthProvider'
 import ProgressProvider from './context/ProgressProvider'
 import Layout from './components/layout/Layout'
 import ScrollManager from './components/layout/ScrollManager'
+import Seo from './components/layout/Seo'
 import ProtectedRoute from './components/layout/ProtectedRoute'
 import Home from './pages/Home'
 import { useAuth } from './context/useAuth'
@@ -38,6 +39,7 @@ export default function App() {
         <AuthProvider>
           <ProgressProvider>
           <ScrollManager />
+          <Seo />
           <Routes>
             <Route element={<Layout />}>
               <Route index element={<LandingRoute />} />
