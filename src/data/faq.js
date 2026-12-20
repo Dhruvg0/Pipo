@@ -17,6 +17,6 @@ export const faqs = [
   },
   {
     q: 'What will I be able to build at the end?',
-    a: 'By the final module you will be comfortable with functions, data structures, files and classes, and you will have completed a capstone project that combines all of them.',
+    a: 'You will practise Python, common interview patterns, graphs, dynamic programming and advanced range-query structures. The arena is available even before campaign worlds unlock.',
   },
 ]

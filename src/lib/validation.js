@@ -18,9 +18,22 @@ export function validateSignup({ username, email, password }) {
   if (!email.trim()) errors.email = 'Enter your email address.'
   else if (!EMAIL.test(email.trim())) errors.email = 'Enter a valid email address.'
 
-  if (!password) errors.password = 'Create a password.'
-  else if (password.length < 8) errors.password = 'Use at least 8 characters.'
-  else if (!/[A-Za-z]/.test(password) || !/\d/.test(password))
-    errors.password = 'Include at least one letter and one number.'
+  const passwordError = validatePassword(password)
+  if (passwordError) errors.password = passwordError
   return errors
+}
+
+export const MIN_PASSWORD = 10
+
+export function validatePassword(password) {
+  if (!password) return 'Create a password.'
+  if (password.length < MIN_PASSWORD) return `Use at least ${MIN_PASSWORD} characters.`
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) return 'Include at least one letter and one number.'
+  return ''
+}
+
+export function validateEmail(email) {
+  if (!email.trim()) return 'Enter your email address.'
+  if (!EMAIL.test(email.trim())) return 'Enter a valid email address.'
+  return ''
 }

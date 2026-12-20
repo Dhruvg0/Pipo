@@ -4,9 +4,9 @@ import SectionHeading from '../ui/SectionHeading'
 
 export default function Faq() {
   return (
-    <section id="faq" className="border-t-4 border-night bg-night/60 px-6 py-24">
+    <section id="faq" className="jelly-faq px-6 py-20">
       <div className="mx-auto max-w-3xl">
-        <SectionHeading eyebrow="FAQ" title="Questions, answered" />
+        <SectionHeading title="Questions, answered" />
         <div className="space-y-4">
           {faqs.map((item) => (
             <details key={item.q} className="panel group px-6 py-5 open:shadow-[0_8px_0_0_rgb(255_193_77/0.6)]">

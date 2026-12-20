@@ -19,8 +19,8 @@ self.onmessage = async ({ data }) => {
   try {
     const py = await getPyodide()
     if (type === 'init') self.postMessage({ id, ok: true, result: true })
-    else if (type === 'run') self.postMessage({ id, ok: true, result: runOnce(py, payload.code, { inputs: payload.inputs }) })
-    else if (type === 'check') self.postMessage({ id, ok: true, result: evaluate(py, payload.code, payload.checks) })
+    else if (type === 'run') self.postMessage({ id, ok: true, result: runOnce(py, payload.code, { inputs: payload.inputs, files: payload.files }) })
+    else if (type === 'check') self.postMessage({ id, ok: true, result: evaluate(py, payload.code, payload.checks, payload.files) })
   } catch (e) {
     self.postMessage({ id, ok: false, error: String(e?.message ?? e) })
   }

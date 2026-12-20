@@ -1,8 +1,15 @@
 import { useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
-import { MathUtils } from 'three'
-import { Island, Tree, House, Crystal, Crate, Ring, Cloud, Rock } from './decor'
+import { useFrame, useThree } from '@react-three/fiber'
+import { MathUtils, Vector3 } from 'three'
+import Island from './Island'
+import { Crystal, Debris, Monolith, DataStack, Halo, Portal, Rock, Tree } from './props'
 import PipoMesh from './PipoMesh'
+import { Dust, GlowSprite, Nebula, Reflections, SkyDome, Stars } from './Atmosphere'
+import Effects from './Effects'
+
+const BASE_CAMERA = [0, 4.2, 13]
+const portalPoint = new Vector3()
+const diveTarget = new Vector3()
 
 function Bob({ children, position, amp = 0.15, speed = 1, phase = 0 }) {
   const ref = useRef()
@@ -16,73 +23,88 @@ function Bob({ children, position, amp = 0.15, speed = 1, phase = 0 }) {
   )
 }
 
-function Bits() {
-  const ref = useRef()
-  useFrame((_, dt) => {
-    if (ref.current) ref.current.rotation.y += dt * 0.25
-  })
-  const bits = [
-    [3.2, 1.4, 0.6, '#2dd4bf', 0.28], [-3.4, 2.6, 1.0, '#ff6eb4', 0.22], [2.2, 3.2, -1.4, '#ffc14d', 0.2],
-    [-2.4, -0.4, 2.4, '#ffc14d', 0.2], [0.4, 3.8, 1.6, '#2dd4bf', 0.18], [3.8, -0.6, -1.8, '#ff6eb4', 0.2],
-  ]
-  return (
-    <group ref={ref}>
-      {bits.map(([x, y, z, c, s], i) => (
-        <Bob key={i} position={[x, y, z]} amp={0.18} speed={1.1} phase={i}>
-          <mesh rotation={[i, i * 0.7, 0]}>
-            <boxGeometry args={[s, s, s]} />
-            <meshStandardMaterial color={c} flatShading />
-          </mesh>
-        </Bob>
-      ))}
-    </group>
-  )
-}
-
-export default function HeroScene() {
+export default function HeroScene({ quality = 'high', diving = false, onPortalClick }) {
   const rig = useRef()
+  const portalRef = useRef()
+  const size = useThree((s) => s.size)
+  const viewport = useThree((s) => s.viewport)
+  const wide = size.width / size.height > 1.15
+
   useFrame((state, dt) => {
-    if (!rig.current) return
-    rig.current.rotation.y = MathUtils.damp(rig.current.rotation.y, -0.35 + state.pointer.x * 0.3, 3, dt)
-    rig.current.rotation.x = MathUtils.damp(rig.current.rotation.x, -state.pointer.y * 0.1, 3, dt)
+    const g = rig.current
+    if (!g) return
+    g.rotation.y = MathUtils.damp(g.rotation.y, diving ? 0 : -0.28 + state.pointer.x * 0.22, 3, dt)
+    g.rotation.x = MathUtils.damp(g.rotation.x, 0.1 - state.pointer.y * 0.07, 3, dt)
+    g.position.x = MathUtils.damp(g.position.x, wide ? viewport.width * 0.16 : 0, 4, dt)
+    g.position.y = MathUtils.damp(g.position.y, wide ? -0.3 : -viewport.height * 0.12, 4, dt)
+    const s = MathUtils.clamp(wide ? viewport.height / 11.8 : viewport.width / 11, 0.4, 1.1)
+    g.scale.setScalar(MathUtils.damp(g.scale.x, s, 4, dt))
+
+    // Stepping through the portal: fly the camera into the glowing ring
+    const cam = state.camera
+    if (diving && portalRef.current) {
+      portalRef.current.getWorldPosition(portalPoint)
+      portalPoint.y += 1.42 * g.scale.x
+      diveTarget.copy(portalPoint).add({ x: 0, y: 0, z: 1.6 })
+      cam.position.lerp(diveTarget, 1 - Math.exp(-2.4 * dt))
+      cam.lookAt(portalPoint)
+    } else {
+      cam.position.x = MathUtils.damp(cam.position.x, BASE_CAMERA[0], 3, dt)
+      cam.position.y = MathUtils.damp(cam.position.y, BASE_CAMERA[1], 3, dt)
+      cam.position.z = MathUtils.damp(cam.position.z, BASE_CAMERA[2], 3, dt)
+      cam.lookAt(0, 0, 0)
+    }
   })
 
   return (
     <>
-      <ambientLight intensity={0.75} />
-      <hemisphereLight args={['#bcd7ff', '#4a2c5a', 0.9]} />
-      <directionalLight position={[5, 8, 6]} intensity={2.1} color="#ffe2b8" />
-      <directionalLight position={[-6, 2, -4]} intensity={0.9} color="#2dd4bf" />
-      <fog attach="fog" args={['#2a2160', 16, 34]} />
+      <fogExp2 attach="fog" args={['#0a1433', 0.022]} />
+      <SkyDome />
+      <Stars count={quality === 'low' ? 500 : 1100} />
+      <Nebula />
+      <Reflections intensity={0.45} />
 
-      <Cloud position={[-4.2, 3.2, -4]} scale={1.1} speed={0.12} />
-      <Cloud position={[2.4, 3.6, -5]} scale={1.3} speed={0.09} />
-      <Cloud position={[3.2, -2.6, -3]} scale={0.9} speed={0.14} />
+      <hemisphereLight args={['#6f8cff', '#1a1030', 0.5]} />
+      <directionalLight position={[6, 7, 5]} intensity={2.4} color="#ffd9a8" />
+      <directionalLight position={[-7, 3, -5]} intensity={2.2} color="#2dd4bf" />
+      <directionalLight position={[0, -4, 6]} intensity={0.5} color="#5a6cff" />
 
-      <group ref={rig} position={[0, -0.4, 0]} scale={0.9}>
-        <Bob position={[0, 0, 0]} amp={0.12} speed={0.8}>
-          <Island radius={2.2} grass="#6ee7a0">
-            <Tree position={[-1.15, 0, -0.5]} scale={1.1} />
-            <Tree position={[-1.6, 0, 0.3]} scale={0.7} />
-            <House position={[1.2, 0, -0.5]} rotation={-0.5} scale={1.1} />
-            <Rock position={[1.4, 0, 0.7]} scale={0.7} />
-            <PipoMesh position={[0, 0, 0.7]} scale={1.15} />
+      <group ref={rig}>
+        <Bob position={[0, 0, 0]} amp={0.1} speed={0.7}>
+          <Island radius={2.5} seed={4} grass="#35c08a" accent="#2dd4bf">
+            <Portal position={[0.1, 0, -0.9]} scale={1.05} groupRef={portalRef} onActivate={onPortalClick} />
+            <Tree position={[-1.55, 0, 0.1]} scale={1.15} />
+            <Tree position={[-1.05, 0, 0.9]} scale={0.7} />
+            <Tree position={[1.75, 0, 0.35]} scale={0.9} color="#2a8f78" />
+            <Crystal position={[1.45, 0, 1.0]} scale={0.75} color="#2dd4bf" />
+            <Crystal position={[-0.4, 0, -1.55]} scale={0.6} color="#ffb454" />
+            <Rock position={[1.2, 0, -0.3]} scale={0.7} />
+            <Rock position={[-2.0, 0, -0.8]} scale={0.9} />
+            <PipoMesh position={[0.1, 0, 1.55]} scale={1.25} />
+          </Island>
+          <GlowSprite position={[0.1, 1.9, -0.6]} color="#2dd4bf" scale={5.5} opacity={0.35} />
+        </Bob>
+
+        <Bob position={[-2.6, 2.6, -2.8]} amp={0.18} speed={0.9} phase={1}>
+          <Island radius={1.1} seed={9} grass="#3a8d86" accent="#ffb454">
+            <Monolith position={[0, 0, 0]} scale={0.85} />
           </Island>
         </Bob>
-        <Bob position={[-3.4, 1.6, -1.2]} amp={0.2} speed={1.0} phase={1}>
-          <Island radius={0.95} grass="#5eead4"><Crystal position={[0, 0, 0]} scale={1.3} color="#ff6eb4" /></Island>
-        </Bob>
-        <Bob position={[3.4, -0.9, -0.4]} amp={0.18} speed={0.9} phase={2}>
-          <Island radius={0.9} grass="#ffd166">
-            <Crate position={[-0.2, 0, 0]} size={0.5} />
-            <Crate position={[0.25, 0, 0.1]} size={0.4} color="#fff6e5" />
+        <Bob position={[4.3, -1.5, -0.6]} amp={0.16} speed={0.8} phase={2}>
+          <Island radius={1.0} seed={13} grass="#4b8f6c" accent="#2dd4bf">
+            <DataStack position={[0, 0, 0]} />
           </Island>
         </Bob>
-        <Bob position={[2.4, 2.5, -2.6]} amp={0.22} speed={1.2} phase={3}>
-          <Island radius={0.7} grass="#a5b4fc"><Ring position={[0, 0, 0]} radius={0.4} color="#2dd4bf" /></Island>
+        <Bob position={[3.1, 3.0, -3.4]} amp={0.2} speed={1.1} phase={3}>
+          <Island radius={0.75} seed={21} grass="#5b8aa8" accent="#2dd4bf">
+            <Halo position={[0, 0, 0]} radius={0.4} color="#2dd4bf" />
+            <Crystal position={[0, 0, 0]} scale={0.35} color="#ffc14d" pulse={false} />
+          </Island>
         </Bob>
-        <Bits />
+        <Debris count={quality === 'low' ? 5 : 10} spread={7} />
+        <Dust count={quality === 'low' ? 40 : 100} />
       </group>
+      <Effects quality={quality} />
     </>
   )
 }

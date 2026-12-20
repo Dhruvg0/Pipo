@@ -1,9 +1,7 @@
 // Runs every lesson example and every exercise solution in real Python to prove the content works.
 import { loadPyodide } from 'pyodide'
 import { evaluate, normalize, runOnce } from '../src/lib/pyChecks.js'
-import { world1Lessons } from '../src/data/lessons/world1.js'
-
-const worlds = { 1: world1Lessons }
+import { worlds } from '../src/data/lessons/index.js'
 const py = await loadPyodide()
 let problems = 0
 let examples = 0
@@ -22,9 +20,9 @@ for (const [worldId, lessons] of Object.entries(worlds)) {
     }
     for (const ex of lesson.exercises) {
       exercises++
-      const good = evaluate(py, ex.solution, ex.checks)
+      const good = evaluate(py, ex.solution, ex.checks, ex.sampleFiles)
       if (!good.passed) fail(`solution for ${ex.id} fails: ${good.results.filter((x) => !x.passed).map((x) => `${x.label} → ${x.detail}`).join('; ')}`)
-      const bad = evaluate(py, ex.starter, ex.checks)
+      const bad = evaluate(py, ex.starter, ex.checks, ex.sampleFiles)
       if (bad.passed) fail(`starter code for ${ex.id} already passes (exercise gives the answer away)`)
     }
   }

@@ -1,14 +1,15 @@
 import { Link } from 'react-router-dom'
 import Logo from '../ui/Logo'
+import {useAuth} from '../../context/useAuth'
 
-const columns = [
+const guestColumns = [
   {
     title: 'Learn',
     links: [
       { label: 'Play Code Quest', to: '/#play' },
       { label: 'World map', to: '/#worlds' },
-      { label: 'How it works', to: '/#how-it-works' },
-      { label: 'FAQ', to: '/#faq' },
+      { label: 'Study notes', to: '/patterns' },
+      { label: 'Interview arena', to: '/arena' },
     ],
   },
   {
@@ -22,13 +23,18 @@ const columns = [
 ]
 
 export default function Footer() {
+  const {user} = useAuth()
+  const columns = user ? [
+    {title:'Adventure', links:[{label:'Dashboard',to:'/dashboard'},{label:'World map',to:'/dashboard#worlds'},{label:'Jelly Trail',to:'/play'}]},
+    {title:'Practice',links:[{label:'Battle Arena',to:'/arena'},{label:'Pattern notebook',to:'/patterns'},{label:'Trophy collection',to:'/dashboard#trophies'}]},
+  ] : guestColumns
   return (
-    <footer className="border-t border-night bg-night/60">
+    <footer className="jelly-footer border-t">
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-[1.5fr_1fr_1fr]">
         <div>
-          <Logo />
+          <Logo to={user ? "/dashboard" : "/"} />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-400">
-            Learn Python by playing. Six worlds, real code and a little green friend to guide you.
+            Learn Python and DSA by playing. Real code and a little green friend to guide you.
           </p>
         </div>
         {columns.map((col) => (

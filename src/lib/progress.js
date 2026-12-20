@@ -1,8 +1,7 @@
-// Pure progress logic (XP, streaks, completion) so it is easy to test and swap for a backend.
+// Progress is DERIVED from a map of completions { exerciseId: ISO timestamp }.
+// XP, streaks and finished lessons are never stored, so they cannot be edited by a learner.
 export const XP_PER_EXERCISE = 15
 export const XP_PER_LESSON = 20
-
-export const emptyProgress = () => ({ xp: 0, streak: 0, lastActive: null, exercises: {}, lessons: {} })
 
 export function todayString(date = new Date()) {
   const y = date.getFullYear()
@@ -11,32 +10,46 @@ export function todayString(date = new Date()) {
   return `${y}-${m}-${d}`
 }
 
-function dayBefore(day) {
+const dayBefore = (day) => {
   const [y, m, d] = day.split('-').map(Number)
   return todayString(new Date(y, m - 1, d - 1))
 }
 
-// A streak is only "alive" if the learner was active today or yesterday
-export function liveStreak(state, today) {
-  if (!state.lastActive) return 0
-  return state.lastActive === today || state.lastActive === dayBefore(today) ? state.streak : 0
-}
-
-export function applyExercise(state, { lessonKey, exerciseId, lessonExerciseIds, today }) {
-  if (state.exercises[exerciseId]) return { state, xpGained: 0, lessonCompleted: false }
-
-  const exercises = { ...state.exercises, [exerciseId]: true }
-  let xpGained = XP_PER_EXERCISE
-  const lessonCompleted = !state.lessons[lessonKey] && lessonExerciseIds.every((id) => exercises[id])
-  const lessons = lessonCompleted ? { ...state.lessons, [lessonKey]: true } : state.lessons
-  if (lessonCompleted) xpGained += XP_PER_LESSON
-
-  let streak = state.streak
-  if (state.lastActive !== today) streak = state.lastActive === dayBefore(today) ? state.streak + 1 : 1
-
-  return {
-    state: { xp: state.xp + xpGained, streak, lastActive: today, exercises, lessons },
-    xpGained,
-    lessonCompleted,
+export function deriveProgress(completions, worlds, today = todayString()) {
+  let exercises = 0
+  const lessons = {}
+  for (const [worldId, list] of Object.entries(worlds)) {
+    for (const lesson of list) {
+      const done = lesson.exercises.filter((e) => completions[e.id]).length
+      exercises += done
+      if (done === lesson.exercises.length) lessons[`${worldId}-${lesson.id}`] = true
+    }
   }
+  const lessonsDone = Object.keys(lessons).length
+  const worldsDone = {}
+  for (const [worldId, list] of Object.entries(worlds)) {
+    worldsDone[worldId] = list.every((lesson) => lessons[`${worldId}-${lesson.id}`])
+  }
+
+  const days = new Set(Object.values(completions).map((t) => todayString(new Date(t))))
+  let cursor = days.has(today) ? today : days.has(dayBefore(today)) ? dayBefore(today) : null
+  let streak = 0
+  while (cursor && days.has(cursor)) {
+    streak++
+    cursor = dayBefore(cursor)
+  }
+
+  // Longest run of consecutive active days ever
+  let bestStreak = 0
+  let run = 0
+  let previous = null
+  for (const day of [...days].sort()) {
+    const [y, m, d] = day.split('-').map(Number)
+    const t = Date.UTC(y, m - 1, d) / 86400000
+    run = previous !== null && t - previous === 1 ? run + 1 : 1
+    bestStreak = Math.max(bestStreak, run)
+    previous = t
+  }
+
+  return { xp: exercises * XP_PER_EXERCISE + lessonsDone * XP_PER_LESSON, streak, bestStreak, lessons, lessonsDone, worldsDone, exercises }
 }

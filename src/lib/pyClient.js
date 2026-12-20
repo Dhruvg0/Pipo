@@ -55,12 +55,12 @@ export function preloadPython() {
   return ready
 }
 
-export async function runCode(code, inputs = []) {
+export async function runCode(code, inputs = [], files = {}) {
   await preloadPython()
-  return call('run', { code, inputs }, 8000)
+  return call('run', { code, inputs, files }, 8000)
 }
 
-export async function checkCode(code, checks) {
+export async function checkCode(code, checks, files = {}) {
   await preloadPython()
-  return call('check', { code, checks }, 12000)
+  return call('check', { code, checks, files }, 12000)
 }

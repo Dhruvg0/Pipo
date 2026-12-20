@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, Lightbulb, Play, RotateCcw, Trophy } from 'lucide-react'
 import { levels, ranks, XP_PER_LEVEL } from '../../data/levels'
 import { PipoError, runProgram } from '../../lib/pipoInterpreter'
@@ -6,6 +6,9 @@ import SectionHeading from '../ui/SectionHeading'
 import Button from '../ui/Button'
 import Confetti from '../ui/Confetti'
 import IsoBoard from './IsoBoard'
+import {useReducedMotion} from 'framer-motion'
+import Safe3D from '../three/Safe3D'
+const JellyBoard=lazy(()=>import('../three/JellyBoard'))
 
 const STEP_MS = 420
 
@@ -17,6 +20,7 @@ const tones = {
 }
 
 function Game({ level, onComplete, onNext, isLast }) {
+  const reduced=useReducedMotion()
   const [code, setCode] = useState(level.starter)
   const [pipo, setPipo] = useState({ ...level.start })
   const [phase, setPhase] = useState('idle')
@@ -121,14 +125,16 @@ function Game({ level, onComplete, onNext, isLast }) {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
-      <div className="relative overflow-hidden rounded-3xl border-4 border-[#27348a] bg-gradient-to-b from-[#1a2562] to-[#0e1540] p-5 shadow-[0_8px_0_0_rgb(0_0_0/0.4)]">
+      <div className="jelly-game-board relative overflow-hidden rounded-3xl p-5">
         {phase === 'won' && <Confetti key={burst} />}
         <div className="mb-2 flex items-baseline justify-between gap-3">
           <h3 className="text-xl font-extrabold text-white">Level {level.id}: {level.title}</h3>
           <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-slate-200">{level.concept}</span>
         </div>
         <div className="mx-auto max-w-[560px]">
-          <IsoBoard level={level} pipo={pipo} status={phase} bump={bump} />
+          {reduced?<IsoBoard level={level} pipo={pipo} status={phase} bump={bump}/>:<Safe3D fallback={<IsoBoard level={level} pipo={pipo} status={phase} bump={bump}/>} loading={<IsoBoard level={level} pipo={pipo} status={phase} bump={bump}/>}>
+            <JellyBoard key={level.id} level={level} pipo={pipo} status={phase} bump={bump}/>
+          </Safe3D>}
         </div>
         <p className="mt-2 text-center text-sm text-slate-300">Guide Pipo to the star with code.</p>
       </div>
@@ -194,7 +200,7 @@ function Game({ level, onComplete, onNext, isLast }) {
             {isLast ? (
               <div className="rounded-2xl bg-ink p-4 text-white">
                 <p className="font-display text-lg font-extrabold">You finished Code Quest!</p>
-                <p className="mt-1 text-sm text-slate-300">That was just the first island. Six full worlds are waiting.</p>
+                <p className="mt-1 text-sm text-slate-300">That was just the first island. A whole campaign of Python and DSA worlds is waiting.</p>
                 <Button to="/signup" variant="sun" className="mt-4">
                   Continue the adventure <ArrowRight className="size-5" aria-hidden="true" />
                 </Button>
@@ -225,12 +231,11 @@ export default function CodeQuest() {
     <section id="play" className="relative px-6 py-24">
       <div className="mx-auto max-w-7xl">
         <SectionHeading
-          eyebrow="Try it now"
-          title="Your first coding quest"
-          description="No sign-up needed. Type Python-style commands, press Run and watch Pipo follow your code."
+          title="Play the Jelly Trail"
+          description="Write a few lines of code. Guide Pipo across the board. Find the star."
         />
 
-        <div className="mb-6 flex flex-col gap-4 rounded-2xl border-[3px] border-[#27348a] bg-night px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="jelly-hud mb-6 flex flex-col gap-4 rounded-2xl px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Choose a level">
             {levels.map((l, i) => (
               <button
@@ -244,7 +249,7 @@ export default function CodeQuest() {
                     ? 'border-[#b87a08] bg-sun text-ink'
                     : done.has(l.id)
                       ? 'border-[#0e8f80] bg-pipo-teal text-ink'
-                      : 'border-[#27348a] bg-[#1b2459] text-white hover:bg-[#27348a]'
+                      : 'border-[#d4cbe9] bg-white text-[#342b56] hover:bg-[#e5defb]'
                 }`}
               >
                 {done.has(l.id) && i !== levelIdx ? <Check className="size-5" aria-hidden="true" /> : l.id}

@@ -1,15 +1,19 @@
+import { useState } from 'react'
 import SceneFrame from './SceneFrame'
 import HeroScene from './HeroScene'
+import { detectQuality } from './quality'
 
-export default function HeroCanvas({ eventSource }) {
+export default function HeroCanvas({ eventSource, diving, onPortalClick }) {
+  const [quality] = useState(detectQuality)
   return (
     <SceneFrame
-      className="relative -mx-6 h-[380px] sm:h-[480px] lg:mx-0 lg:h-[640px] [mask-image:radial-gradient(ellipse_closest-side,#000_78%,transparent)]"
-      camera={{ position: [0, 2.2, 12], fov: 40 }}
+      className="absolute inset-0"
+      camera={{ position: [0, 4.2, 13], fov: 38 }}
       eventSource={eventSource}
-      label="A 3D floating island where Pipo, the mascot, waves hello"
+      quality={quality}
+      label="A 3D floating island with a glowing portal where Pipo, the mascot, hovers"
     >
-      <HeroScene />
+      <HeroScene quality={quality} diving={diving} onPortalClick={onPortalClick} />
     </SceneFrame>
   )
 }

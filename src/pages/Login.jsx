@@ -5,12 +5,14 @@ import AuthCard from '../components/auth/AuthCard'
 import TextField from '../components/auth/TextField'
 import PasswordField from '../components/auth/PasswordField'
 import FormAlert from '../components/auth/FormAlert'
+import ModeNotice from '../components/auth/ModeNotice'
 import Button from '../components/ui/Button'
 import { useAuth } from '../context/useAuth'
+import { safePath } from '../lib/safeRedirect'
 import { validateLogin } from '../lib/validation'
 
 export default function Login() {
-  const { user, login } = useAuth()
+  const { user, loading, mode, login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [values, setValues] = useState({ email: '', password: '' })
@@ -18,7 +20,8 @@ export default function Login() {
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  if (user && !submitting) return <Navigate to="/dashboard" replace />
+  if (loading) return null
+  if (user && !submitting) return <Navigate to={safePath(location.state?.from)} replace />
 
   const onChange = (e) => {
     const { name, value } = e.target
@@ -35,7 +38,7 @@ export default function Login() {
     setSubmitting(true)
     try {
       await login({ email: values.email.trim(), password: values.password })
-      navigate(location.state?.from ?? '/dashboard', { replace: true })
+      navigate(safePath(location.state?.from), { replace: true })
     } catch (err) {
       setFormError(err.message || 'We could not log you in. Please try again.')
       setSubmitting(false)
@@ -49,36 +52,23 @@ export default function Login() {
       footer={
         <>
           New to Pipo?{' '}
-          <Link to="/signup" className="font-extrabold text-[#0e8f80] underline decoration-2 underline-offset-2 hover:text-ink">
+          <Link to="/signup" state={location.state} className="font-extrabold text-[#0e8f80] underline decoration-2 underline-offset-2 hover:text-ink">
             Create an account
           </Link>
         </>
       }
     >
+      <ModeNotice />
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         <FormAlert>{formError}</FormAlert>
-        <TextField
-          id="email"
-          name="email"
-          type="email"
-          label="Email address"
-          icon={Mail}
-          autoComplete="email"
-          placeholder="you@example.com"
-          value={values.email}
-          onChange={onChange}
-          error={errors.email}
-        />
-        <PasswordField
-          id="password"
-          name="password"
-          autoComplete="current-password"
-          placeholder="Your password"
-          value={values.password}
-          onChange={onChange}
-          error={errors.password}
-        />
-        <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+        <TextField id="email" name="email" type="email" label="Email address" icon={Mail} autoComplete="email" placeholder="you@example.com" value={values.email} onChange={onChange} error={errors.email} />
+        <PasswordField id="password" name="password" autoComplete="current-password" placeholder="Your password" value={values.password} onChange={onChange} error={errors.password} />
+        {mode === 'supabase' && (
+          <p className="text-right text-sm">
+            <Link to="/forgot-password" className="font-bold text-[#0e8f80] underline underline-offset-2 hover:text-ink">Forgot password?</Link>
+          </p>
+        )}
+        <Button type="submit" size="lg" className="w-full" disabled={submitting || mode === 'unconfigured'}>
           <LogIn className="size-5" aria-hidden="true" />
           {submitting ? 'Logging in…' : 'Log in'}
         </Button>
